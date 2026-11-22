@@ -10,7 +10,7 @@ import { CTABand } from "@/components/sections/shared";
 export const metadata: Metadata = {
   title: "About Us — Software Company in Bengaluru",
   description:
-    "Founded in Bengaluru in 2026 by Faizan Khan (CEO), with Faraaz Khan A (COO) and Ayaan Ahmed (CTO), Liznat Labs pairs applied AI with serious engineering.",
+    "Co-founded in Bengaluru in 2026 by Faizan Khan (CEO) and Faraaz Khan A (COO), Liznat Labs pairs applied AI with serious engineering.",
   alternates: { canonical: "/about" },
   openGraph: { url: "/about" },
 };
@@ -129,7 +129,7 @@ export default function AboutPage() {
               <p key={p} className="text-ink-soft" style={{ fontSize: "1.02rem", lineHeight: 1.85 }}>{p}</p>
             ))}
           </Reveal>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             {f.people.map((p, i) => (
               <Reveal key={p.name} delay={i * 0.1}>
                 <Tile tone={(["lilac", "ice", "mist"] as const)[i % 3]} className="h-full">

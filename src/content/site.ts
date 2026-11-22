@@ -530,13 +530,12 @@ export const aboutPage = {
     eyebrow: "Leadership",
     title: [{ text: "The people behind " }, { text: "the systems", accent: true }, { text: "." }] as Segment[],
     body: [
-      "Liznat Labs was founded by Faizan Khan in 2026. The name 'Liznat' comes from the people who shaped who we are — and that same care goes into every line of code.",
+      "Liznat Labs was co-founded in 2026 by Faizan Khan and Faraaz Khan A, who own and run the company together. The name 'Liznat' comes from the people who shaped who we are — and that same care goes into every line of code.",
       "Our leadership team has spent years building products across fintech, e-commerce and consumer apps. We know what good software feels like to build and to use, and every project here gets that standard.",
     ],
     people: [
-      { name: "Faizan Khan", role: "Founder & CEO" },
-      { name: "Faraaz Khan A", role: "COO" },
-      { name: "Ayaan Ahmed", role: "CTO" },
+      { name: "Faizan Khan", role: "Co-founder & CEO" },
+      { name: "Faraaz Khan A", role: "Co-founder & COO" },
     ],
     teams: [
       { title: "Leadership", body: "Strategy, client partnerships and delivery oversight." },
