@@ -11,7 +11,7 @@ const inputCls =
 function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="kicker !text-[0.64rem] text-brand">{label}</label>
+      <label htmlFor={id} className="kicker !text-[0.68rem] text-brand">{label}</label>
       {children}
     </div>
   );
@@ -97,7 +97,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={status === "sending"}
-        className="group inline-flex items-center justify-center gap-2.5 self-start rounded-full bg-brand px-7 py-3.5 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(109,40,217,0.25)] transition-colors hover:bg-brand-dk disabled:opacity-60"
+        className="group inline-flex items-center justify-center gap-2.5 self-start bg-brand px-6 py-3.5 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(109,40,217,0.25)] transition-colors hover:bg-brand-dk disabled:opacity-60"
       >
         {status === "sending" ? "Sending…" : "Send message"}
         <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>

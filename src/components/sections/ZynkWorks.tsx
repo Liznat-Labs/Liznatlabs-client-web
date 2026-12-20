@@ -70,7 +70,7 @@ function AppHub({ stage }: { stage: number }) {
         {nodes.map((nd) => (
           <span key={nd.name} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${nd.x}%`, top: `${nd.y}%` }}>
             <motion.span
-              className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-1 text-[0.58rem] font-semibold shadow-sm sm:px-3 sm:py-1.5 sm:text-[0.7rem] ${
+              className={`flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-1 text-[0.64rem] font-semibold shadow-sm sm:px-3 sm:py-1.5 sm:text-[0.7rem] ${
                 nd.live ? "border-brand bg-brand text-white" : "border-line bg-white text-ink"
               }`}
               initial={false}

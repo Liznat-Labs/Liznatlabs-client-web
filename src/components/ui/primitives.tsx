@@ -35,49 +35,42 @@ export function Reveal({
   );
 }
 
-/** "gradient" is Liznat's italic purple→cyan highlight; "brand" is solid purple. */
+/** Kept for older call sites; both values now resolve to the single violet accent. */
 export type Accent = "gradient" | "brand";
 
-export function Segments({ segments, accent = "gradient", light = false }: { segments: Segment[]; accent?: Accent; light?: boolean }) {
+/** Highlighted words are violet in running headings and drawn as an outline in the big statements. */
+function accentClass(light: boolean, outline: boolean) {
+  if (outline) return light ? "outline-light" : "outline-ink";
+  return light ? "text-brand-lt" : "text-brand";
+}
+
+export function Segments({ segments, light = false, outline = false }: { segments: Segment[]; accent?: Accent; light?: boolean; outline?: boolean }) {
   return (
     <>
       {segments.map((s, i) =>
-        s.accent ? (
-          <span
-            key={i}
-            className={accent === "gradient" ? `italic ${light ? "text-[#A5F3FC]" : "gradient-text"}` : light ? "text-brand-lt" : "text-brand"}
-          >
-            {s.text}
-          </span>
-        ) : (
-          <span key={i}>{s.text}</span>
-        ),
+        s.accent ? <span key={i} className={accentClass(light, outline)}>{s.text}</span> : <span key={i}>{s.text}</span>,
       )}
     </>
   );
 }
 
 /** Heading text that rises into view one word at a time. */
-function WordReveal({ segments, accent, light }: { segments: Segment[]; accent: Accent; light: boolean }) {
+function WordReveal({ segments, light, outline }: { segments: Segment[]; light: boolean; outline: boolean }) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
-  if (reduce) return <Segments segments={segments} accent={accent} light={light} />;
+  if (reduce) return <Segments segments={segments} light={light} outline={outline} />;
   let n = 0;
   return (
     <span ref={ref}>
       {segments.map((seg, si) => {
-        const cls = seg.accent
-          ? accent === "gradient"
-            ? `italic ${light ? "text-[#A5F3FC]" : "gradient-text"}`
-            : light ? "text-brand-lt" : "text-brand"
-          : "";
+        const cls = seg.accent ? accentClass(light, outline) : "";
         return seg.text.split(/(\s+)/).map((word, wi) => {
           if (!word) return null;
           if (/^\s+$/.test(word)) return <span key={`${si}-${wi}`}>{word}</span>;
           const delay = n++ * 0.05;
           return (
-            <span key={`${si}-${wi}`} className="inline-block overflow-hidden pb-[0.12em] align-bottom">
+            <span key={`${si}-${wi}`} className="-mx-[0.06em] inline-block overflow-hidden px-[0.06em] pb-[0.12em] align-bottom">
               <motion.span
                 className={`inline-block ${cls}`}
                 initial={{ y: "110%" }}
@@ -94,18 +87,46 @@ function WordReveal({ segments, accent, light }: { segments: Segment[]; accent: 
   );
 }
 
-export function Eyebrow({ children, variant = "pill", light = false }: { children: React.ReactNode; variant?: "pill" | "plain"; light?: boolean }) {
-  if (variant === "plain") {
-    return <span className={`kicker ${light ? "text-brand-lt" : "text-ink-soft"}`}>{children}</span>;
-  }
+/** Label text that decodes from random characters into the real words when it scrolls into view. */
+export function Scramble({ text }: { text: string }) {
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-40px" });
+  const [shown, setShown] = useState(text);
+
+  useEffect(() => {
+    if (reduce || !inView) return;
+    const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>_";
+    const steps = 18;
+    let n = 0;
+    const id = window.setInterval(() => {
+      n++;
+      const fixed = Math.floor((n / steps) * text.length);
+      setShown(
+        text
+          .split("")
+          .map((ch, i) => (i < fixed || ch === " " ? ch : glyphs[Math.floor(Math.random() * glyphs.length)]))
+          .join(""),
+      );
+      if (n >= steps) {
+        window.clearInterval(id);
+        setShown(text);
+      }
+    }, 34);
+    return () => window.clearInterval(id);
+  }, [inView, reduce, text]);
+
   return (
-    <span
-      className={`kicker inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1.5 ${
-        light ? "border-white/35 bg-white/5 text-white/85" : "border-line bg-white text-ink-soft"
-      }`}
-    >
-      <span className={`h-1.5 w-1.5 rounded-full ${light ? "bg-brand-lt" : "bg-brand"}`} aria-hidden="true" />
-      {children}
+    <span ref={ref} aria-label={text}>
+      <span aria-hidden="true">{shown}</span>
+    </span>
+  );
+}
+
+export function Eyebrow({ children, light = false }: { children: React.ReactNode; variant?: "pill" | "plain"; light?: boolean }) {
+  return (
+    <span className={`kicker ${light ? "text-brand-lt" : "text-brand"}`}>
+      {typeof children === "string" ? <Scramble text={children} /> : children}
     </span>
   );
 }
@@ -131,13 +152,14 @@ export function SectionHeading({
   light?: boolean;
   className?: string;
 }) {
+  // The wide display face runs large, so sizes sit below what a normal grotesk would use
   const fontSize =
-    size === "xl" ? "clamp(2.6rem, 6vw, 5rem)" : size === "lg" ? "clamp(2rem, 4vw, 3.1rem)" : "clamp(1.7rem, 3vw, 2.4rem)";
+    size === "xl" ? "clamp(1.9rem, 4.4vw, 4rem)" : size === "lg" ? "clamp(1.55rem, 3vw, 2.7rem)" : "clamp(1.3rem, 2.1vw, 1.85rem)";
   return (
-    <Reveal className={`flex max-w-3xl flex-col gap-5 ${className}`}>
-      {eyebrow && <Eyebrow variant={eyebrowVariant} light={light}>{eyebrow}</Eyebrow>}
-      <Tag className={`font-display font-semibold ${light ? "text-white" : "text-ink"}`} style={{ fontSize, lineHeight: 1.1, letterSpacing: "-0.02em" }}>
-        <WordReveal segments={title} accent={accent} light={light} />
+    <Reveal className={`flex max-w-4xl flex-col gap-5 ${className}`}>
+      {eyebrow && <Eyebrow light={light}>{eyebrow}</Eyebrow>}
+      <Tag className={`display ${light ? "text-white" : "text-ink"}`} style={{ fontSize }}>
+        <WordReveal segments={title} light={light} outline={size !== "md"} />
       </Tag>
       {body && (
         <p className={`max-w-2xl ${light ? "text-white/85" : "text-ink-soft"}`} style={{ fontSize: "1rem", lineHeight: 1.75 }}>
@@ -152,13 +174,15 @@ export type Tone = "canvas" | "white" | "surface" | "lilac" | "ice" | "night";
 
 // No plain white bands: every tone is a soft tint so white cards stand out
 const sectionTone: Record<Tone, string> = {
-  canvas: "bg-white",
-  white: "bg-white",
-  surface: "tint-mint",
-  lilac: "tint-mint",
-  ice: "tint-mint",
+  canvas: "bg-canvas",
+  white: "bg-canvas",
+  surface: "bg-surface",
+  lilac: "bg-surface",
+  ice: "bg-surface",
   night: "bg-night text-white",
 };
+// Outlined headline words are filled with the section's own colour
+const outlineBg: Record<Tone, string> = { canvas: "#F4F4F7", white: "#F4F4F7", surface: "#EAEAEF", lilac: "#EAEAEF", ice: "#EAEAEF", night: "#07070B" };
 
 export function Section({
   id,
@@ -174,7 +198,7 @@ export function Section({
   tight?: boolean;
 }) {
   return (
-    <section id={id} className={`relative scroll-mt-36 overflow-clip ${sectionTone[tone]} ${className}`}>
+    <section id={id} data-nav-dark={tone === "night" ? "" : undefined} className={`relative scroll-mt-36 overflow-clip ${sectionTone[tone]} ${className}`} style={{ "--outline-bg": outlineBg[tone] } as React.CSSProperties}>
       <div className={`shell relative ${tight ? "py-16 md:py-20" : "py-24 md:py-28"}`}>{children}</div>
     </section>
   );
@@ -190,13 +214,13 @@ function Arrow() {
 
 export type ButtonVariant = "brand" | "dark" | "white" | "outline" | "outline-light" | "link" | "link-light";
 
-// Pill buttons in the style of the original Liznat hero
+// Square-cornered buttons, matching the sharp corner system used across the site
 const buttonClass: Record<ButtonVariant, string> = {
-  brand: "rounded-full bg-brand px-6 py-3 text-sm font-semibold text-white hover:bg-brand-dk",
-  dark: "rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white hover:bg-brand",
-  white: "rounded-full bg-white px-6 py-3 text-sm font-semibold text-ink hover:bg-lilac",
-  outline: "rounded-full border-2 border-ink/30 bg-white/90 px-6 py-[10px] text-sm font-semibold text-ink hover:border-brand hover:text-brand",
-  "outline-light": "rounded-full border-2 border-white/35 px-6 py-[10px] text-sm font-semibold text-white hover:border-white hover:bg-white/10",
+  brand: "bg-brand px-5 py-3.5 text-sm font-semibold text-white hover:bg-brand-dk active:translate-y-px",
+  dark: "bg-ink px-5 py-3.5 text-sm font-semibold text-white hover:bg-brand active:translate-y-px",
+  white: "bg-white px-5 py-3.5 text-sm font-semibold text-ink hover:bg-brand-lt active:translate-y-px",
+  outline: "border border-ink/45 px-5 py-[13px] text-sm font-semibold text-ink hover:border-ink hover:bg-ink hover:text-white active:translate-y-px",
+  "outline-light": "border border-white/40 px-5 py-[13px] text-sm font-semibold text-white hover:border-white hover:bg-white/10 active:translate-y-px",
   link: "text-sm font-semibold text-ink underline decoration-brand-lt decoration-2 underline-offset-[6px] hover:text-brand",
   "link-light": "text-sm font-semibold text-white underline decoration-white/70 decoration-2 underline-offset-[6px] hover:decoration-white",
 };
@@ -214,7 +238,7 @@ export function Button({
   external?: boolean;
   onClick?: () => void;
 }) {
-  const cls = `group inline-flex w-fit items-center gap-2 transition-colors duration-300 ${buttonClass[variant]}`;
+  const cls = `group inline-flex w-fit items-center gap-3 transition-[background-color,border-color,color,transform] duration-300 ${buttonClass[variant]}`;
   if (!href) {
     return (
       <button type="button" onClick={onClick} className={cls}>
@@ -237,9 +261,9 @@ export type CardTone = "white" | "canvas" | "lilac" | "ice" | "mist" | "night" |
 const cardTone: Record<CardTone, string> = {
   white: "bg-white border-line",
   canvas: "bg-canvas border-line",
-  lilac: "bg-lilac border-[#D8CFF7]",
-  ice: "bg-ice border-[#D4D4DC]",
-  mist: "bg-mist border-[#D8CFF7]",
+  lilac: "bg-lilac border-[#CFCAE6]",
+  ice: "bg-white border-line",
+  mist: "bg-lilac border-[#CFCAE6]",
   night: "bg-night border-night text-white",
   brand: "bg-brand border-brand text-white",
 };
@@ -263,7 +287,7 @@ export function Tile({
   const dark = isDarkTone(tone);
   return (
     <div
-      className={`group/tile relative overflow-hidden rounded-card border transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(76,29,149,0.10)] ${cardTone[tone]} ${className}`}
+      className={`group/tile relative overflow-hidden rounded-card border transition-[transform,box-shadow] duration-500 hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(11,11,16,0.10)] ${cardTone[tone]} ${className}`}
       onPointerMove={(e) => {
         const r = e.currentTarget.getBoundingClientRect();
         e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
@@ -278,9 +302,6 @@ export function Tile({
           background: `radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), ${dark ? "rgba(196,181,253,0.18)" : "rgba(109,40,217,0.10)"}, transparent 60%)`,
         }}
       />
-      {tone === "night" && (
-        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-brand opacity-40 blur-[80px]" />
-      )}
       {index && (
         <span aria-hidden="true" className={`absolute right-5 top-5 font-mono text-xs ${dark ? "text-white/85" : "text-ink/60"}`}>
           {index}
@@ -380,8 +401,8 @@ export function StatsRow({ stats, color = "gradient" }: { stats: Stat[]; color?:
         <Reveal key={s.label} delay={i * 0.08} className={`flex flex-col gap-3 pr-4 ${i > 0 ? "md:border-l md:border-line md:pl-8" : ""} ${i % 2 === 1 ? "border-l border-line pl-6 md:pl-8" : ""}`}>
           <dt className="kicker order-2 text-ink-soft">{s.label}</dt>
           <dd
-            className={`order-1 font-display font-bold ${color === "gradient" ? "gradient-text" : "text-brand"}`}
-            style={{ fontSize: "clamp(2.2rem, 4vw, 3.2rem)", lineHeight: 1, letterSpacing: "-0.03em" }}
+            className="order-1 font-wide font-semibold text-ink"
+            style={{ fontSize: "clamp(1.9rem, 3.4vw, 3rem)", lineHeight: 1, letterSpacing: "-0.02em" }}
           >
             <CountUp value={s.value} />
           </dd>
@@ -391,14 +412,9 @@ export function StatsRow({ stats, color = "gradient" }: { stats: Stat[]; color?:
   );
 }
 
-/** Soft purple/cyan glows for section backgrounds. */
-export function Glow({ className = "" }: { className?: string }) {
-  return (
-    <div aria-hidden="true" className={`pointer-events-none absolute inset-0 ${className}`}>
-      <div className="absolute -left-32 top-10 h-72 w-72 rounded-full bg-brand/5 blur-[90px]" />
-      <div className="absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-brand/5 blur-[90px]" />
-    </div>
-  );
+/** Section glows were retired with the redesign; kept as a no-op so older call sites still compile. */
+export function Glow(_: { className?: string }) {
+  return null;
 }
 
 /** Large faint Liznat "L" mark used as a card watermark. */

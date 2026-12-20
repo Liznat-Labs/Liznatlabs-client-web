@@ -10,7 +10,7 @@ import { CTABand } from "@/components/sections/shared";
 export const metadata: Metadata = {
   title: "About Us — Software Company in Bengaluru",
   description:
-    "Co-founded in Bengaluru in 2026 by Faizan Khan (CEO) and Faraaz Khan A (COO), Liznat Labs pairs applied AI with serious engineering.",
+    "Founded in Bengaluru in 2026 by Faizan Khan (Founder and CEO), with Faraaz Khan A as COO, Liznat Labs pairs applied AI with serious engineering.",
   alternates: { canonical: "/about" },
   openGraph: { url: "/about" },
 };
@@ -42,7 +42,7 @@ function CapabilityHub({ items }: { items: typeof c.capabilities.items }) {
       <Reveal key={item.title} delay={i * 0.06} className="relative z-10">
         <div className="rounded-2xl border border-line bg-white p-5 shadow-[0_10px_30px_rgba(10,10,10,0.06)]">
           <div className="mb-2 flex items-center justify-between">
-            <span className="kicker !text-[0.6rem] text-brand">{item.kicker} / Capability</span>
+            <span className="kicker !text-[0.68rem] text-brand">{item.kicker} / Capability</span>
             <span className={`h-2 w-2 rounded-full ${dots[i]}`} aria-hidden="true" />
           </div>
           <h3 className="font-semibold text-ink">{item.title}</h3>
@@ -52,15 +52,15 @@ function CapabilityHub({ items }: { items: typeof c.capabilities.items }) {
     );
   };
   return (
-    <div className="grid-lines relative rounded-[22px] border border-line bg-white/90 p-6 md:p-10">
-      <div className="grid grid-cols-1 items-center gap-5 md:grid-cols-[1fr_auto_1fr]">
+    <div className="grid-lines relative rounded-card border border-line bg-white/90 p-6 md:p-10">
+      <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-[1fr_auto_1fr]">
         <div className="flex flex-col gap-5">{card(0)}{card(3)}</div>
         <Reveal className="relative z-10 mx-auto my-4 flex h-52 w-52 flex-col items-center justify-center rounded-full text-center text-white shadow-[0_20px_50px_rgba(76,29,149,0.35)]" >
           <div className="absolute inset-0 rounded-full" style={{ background: "radial-gradient(circle at 35% 30%, #7C3AED, #2E1065)" }} />
           <div className="absolute -inset-3 animate-spin-slow rounded-full border border-dashed border-brand-lt" aria-hidden="true" />
-          <span className="kicker relative !text-[0.58rem] text-brand-lt">Integration core</span>
+          <span className="kicker relative !text-[0.68rem] text-brand-lt">Integration core</span>
           <span className="relative mt-1 text-xl font-semibold tracking-wide">LIZNAT LABS</span>
-          <span className="kicker relative mt-1 !text-[0.58rem] text-white/85">AI + Engineering</span>
+          <span className="kicker relative mt-1 !text-[0.68rem] text-white/85">AI + Engineering</span>
         </Reveal>
         <div className="flex flex-col gap-5">{card(1)}{card(2)}</div>
       </div>
@@ -80,15 +80,15 @@ export default function AboutPage() {
         <SectionHeading eyebrow={c.story.eyebrow} eyebrowVariant="plain" title={c.story.title} body={c.story.body} className="mb-12" />
         <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" role="list">
           {c.story.timeline.map((t, i) => {
-            const [num, label] = (t.kicker ?? "").split(" — ");
+            const [num, label] = (t.kicker ?? "").split(" / ");
             const tone = storyTones[i];
             const dark = tone === "night" || tone === "brand";
             return (
               <Reveal as="li" key={t.title} delay={i * 0.08}>
                 <Tile tone={tone} className="h-full">
                   <div className="flex h-full flex-col gap-2 p-6">
-                    <span className={`kicker !text-[0.62rem] ${dark ? "text-white/85" : "text-brand"}`}>{num}</span>
-                    <span className={`kicker !text-[0.6rem] ${dark ? "text-white/85" : "text-ink-soft"}`}>{label}</span>
+                    <span className={`kicker !text-[0.68rem] ${dark ? "text-white/85" : "text-brand"}`}>{num}</span>
+                    <span className={`kicker !text-[0.68rem] ${dark ? "text-white/85" : "text-ink-soft"}`}>{label}</span>
                     <h3 className={`mt-1 text-lg font-semibold ${dark ? "text-white" : "text-ink"}`}>{t.title}</h3>
                     <p className={dark ? "text-white/85" : "text-ink-soft"} style={{ fontSize: "0.88rem", lineHeight: 1.65 }}>{t.body}</p>
                   </div>
@@ -101,7 +101,7 @@ export default function AboutPage() {
 
       <Section id="foundation" tight>
         <Reveal>
-          <div className="grid grid-cols-1 gap-10 rounded-[22px] border border-line bg-white p-8 md:p-12 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+          <div className="grid grid-cols-1 gap-10 rounded-card border border-line bg-white p-8 md:p-12 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
             <div className="flex flex-col gap-5 lg:border-r lg:border-cyan/40 lg:pr-12">
               <span className="kicker text-brand">{c.foundation.eyebrow}</span>
               <h2 className="font-display font-bold text-ink" style={{ fontSize: "clamp(2rem, 3.6vw, 2.9rem)", lineHeight: 1.1, letterSpacing: "-0.025em" }}>
@@ -139,7 +139,7 @@ export default function AboutPage() {
                     </span>
                     <div className="flex flex-col gap-1">
                       <span className="text-xl font-semibold text-ink">{p.name}</span>
-                      <span className="kicker !text-[0.62rem] text-brand">{p.role}</span>
+                      <span className="kicker !text-[0.68rem] text-brand">{p.role}</span>
                     </div>
                   </div>
                 </Tile>
@@ -148,15 +148,15 @@ export default function AboutPage() {
           </div>
         </div>
         <Reveal className="mt-14">
-          <div className="rounded-[22px] border border-line bg-canvas p-5 md:p-7">
-            <span className="kicker mb-5 flex items-center gap-2 !text-[0.62rem] text-brand">
+          <div className="rounded-card border border-line bg-canvas p-5 md:p-7">
+            <span className="kicker mb-5 flex items-center gap-2 !text-[0.68rem] text-brand">
               <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden="true" />
               How the team is organised
             </span>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {f.teams.map((t, i) => (
                 <div key={t.title} className="rounded-xl border border-line bg-white p-4">
-                  <span className="kicker !text-[0.58rem] text-cyan-dk">Layer {String(i + 1).padStart(2, "0")}</span>
+                  <span className="kicker !text-[0.68rem] text-cyan-dk">Layer {String(i + 1).padStart(2, "0")}</span>
                   <h3 className="mt-1 font-semibold text-ink">{t.title}</h3>
                   <p className="mt-1 text-ink-soft" style={{ fontSize: "0.84rem", lineHeight: 1.55 }}>{t.body}</p>
                 </div>

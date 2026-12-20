@@ -1,203 +1,280 @@
 "use client";
 
-import { home } from "@/content/site";
-import { Button, CheckList, Eyebrow, Glow, LMark, Reveal, Section, SectionHeading, Segments, StatsRow, Tile } from "@/components/ui/primitives";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { home, processIntro, processSteps } from "@/content/site";
+import { Button, CheckList, Reveal, Section, SectionHeading, StatsRow } from "@/components/ui/primitives";
 import { ArchitectureVisual, AssistantVisual, TeamVisual } from "@/components/ui/visuals";
 import { WorkGrid } from "@/components/sections/shared";
 
-// ─── Who we are ──────────────────────────────────────────────────────────────
+const EASE = [0.16, 1, 0.3, 1] as const;
 
-export function WhoWeAre() {
+// ─── About: who we are, with the numbers ─────────────────────────────────────
+
+export function About() {
   const c = home.whoWeAre;
   return (
-    <Section id="who-we-are" tone="white">
-      <div className="grid grid-cols-1 gap-14 lg:grid-cols-[1.05fr_1fr]">
-        <Reveal className="flex flex-col gap-6">
-          <Eyebrow>{c.eyebrow}</Eyebrow>
-          <h2 className="font-display font-bold text-ink" style={{ fontSize: "clamp(2.5rem, 5.4vw, 4.4rem)", lineHeight: 1.02, letterSpacing: "-0.03em" }}>
-            {c.title.map((s, i) => (
-              <span key={i} className={s.accent ? "block italic gradient-text" : "block"}>{s.text.trim()}</span>
-            ))}
-          </h2>
+    <Section id="about" tone="canvas">
+      <SectionHeading title={c.title} size="xl" />
+      <div className="mt-12 grid grid-cols-1 gap-10 lg:mt-16 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+        <Reveal className="flex flex-col gap-5">
+          <p className="text-ink" style={{ fontSize: "1.2rem", lineHeight: 1.65 }}>{c.body[0]}</p>
+          <p className="text-ink-soft" style={{ lineHeight: 1.75 }}>{c.body[1]}</p>
+          <div className="pt-2"><Button href="/about" variant="outline">About the company</Button></div>
         </Reveal>
-        <Reveal delay={0.1} className="flex flex-col gap-5 lg:pt-3">
-          <p className="text-ink" style={{ fontSize: "1.15rem", lineHeight: 1.7 }}>{c.body[0]}</p>
-          <p className="text-ink-soft" style={{ fontSize: "0.97rem", lineHeight: 1.75 }}>{c.body[1]} {c.kicker}</p>
-          <span className="kicker text-ink-soft">{c.location}</span>
+        <Reveal delay={0.1} className="border-t border-ink/20 pt-10 lg:border-l lg:border-t-0 lg:pl-16 lg:pt-0">
+          <div className="[&_dl]:grid-cols-2 [&_dl]:gap-y-12 md:[&_dl]:grid-cols-2">
+            <StatsRow stats={home.proof.stats} />
+          </div>
         </Reveal>
-      </div>
-
-      <div className="mt-16 grid grid-cols-1 gap-4 md:grid-cols-3">
-        {c.pillars.map((p, i) => (
-          <Reveal key={p.title} delay={i * 0.1}>
-            <Tile tone={(["lilac", "ice", "mist"] as const)[i]} index={String(i + 1).padStart(2, "0")} className="h-full">
-              <div className="flex flex-col gap-2 p-6">
-                <h3 className="font-display text-lg font-semibold text-ink">{p.title}</h3>
-                <p className="text-ink-soft" style={{ fontSize: "0.93rem", lineHeight: 1.7 }}>{p.body}</p>
-              </div>
-            </Tile>
-          </Reveal>
-        ))}
       </div>
     </Section>
   );
 }
 
-// ─── What we do ──────────────────────────────────────────────────────────────
+// ─── Practices: three lines of work, one open at a time ──────────────────────
 
-function IconBox({ d }: { d: string }) {
+const practiceMeta = [
+  { href: "/services#ai-applications", cta: "Explore AI applications", Visual: AssistantVisual },
+  { href: "/services#it-solutions", cta: home.enterprise.cta, Visual: ArchitectureVisual },
+  { href: "/services#staffing", cta: home.talent.cta, Visual: TeamVisual },
+];
+
+function practiceName(kicker?: string) {
+  // Content kickers read "01 / AI Applications"; only the name is shown
+  return (kicker ?? "").replace(/^\d+\s*\/\s*/, "");
+}
+
+function PracticeDetail({ index }: { index: number }) {
+  const item = home.whatWeDo.items[index];
+  const { href, cta, Visual } = practiceMeta[index];
+  const points = item.points ?? (index === 1 ? home.enterprise.points : home.talent.points);
   return (
-    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-ink text-white">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d={d} />
-      </svg>
-    </span>
+    <div className="flex flex-col gap-6">
+      <Visual className={index === 1 ? "aspect-[56/26] w-full" : "w-full"} />
+      <p className="text-white/85" style={{ lineHeight: 1.75 }}>{item.body}</p>
+      <CheckList points={points} light />
+      <Button href={href} variant="outline-light">{cta}</Button>
+    </div>
   );
 }
 
-export function WhatWeDo() {
+export function Practices() {
   const c = home.whatWeDo;
-  const [ai, it, staffing] = c.items;
-  const intel = home.intelligence;
+  const [active, setActive] = useState(0);
+  const reduce = useReducedMotion();
   return (
-    <Section id="what-we-do" tone="canvas">
-      <Glow />
-      <SectionHeading eyebrow={c.eyebrow} title={c.title} className="mb-14" />
+    <Section id="what-we-do" tone="night">
+      <SectionHeading title={c.title} light />
+      <div className="mt-12 grid grid-cols-1 gap-10 lg:mt-16 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+        <ul className="flex flex-col border-b border-white/20" role="list">
+          {c.items.map((item, i) => {
+            const on = active === i;
+            return (
+              <li key={item.title} className="border-t border-white/20">
+                <button
+                  type="button"
+                  aria-expanded={on}
+                  aria-controls={`practice-panel-${i}`}
+                  onClick={() => setActive(i)}
+                  onMouseEnter={() => setActive(i)}
+                  onFocus={() => setActive(i)}
+                  className="group flex w-full flex-col gap-2 py-7 text-left"
+                >
+                  <span className={`kicker transition-colors duration-300 ${on ? "text-brand-lt" : "text-white/85"}`}>{practiceName(item.kicker)}</span>
+                  <span className="flex items-center justify-between gap-6">
+                    <span
+                      className={`font-semibold transition-colors duration-300 ${on ? "text-white" : "text-white/50 group-hover:text-white"}`}
+                      style={{ fontSize: "clamp(1.4rem, 2.4vw, 2.1rem)", lineHeight: 1.15, letterSpacing: "-0.02em" }}
+                    >
+                      {item.title}
+                    </span>
+                    <span aria-hidden="true" className={`h-px shrink-0 transition-[width,background-color] duration-500 ${on ? "w-14 bg-brand-lt" : "w-6 bg-white/40"}`} />
+                  </span>
+                </button>
+                {/* On small screens the detail opens under its own row */}
+                <div className="lg:hidden">
+                  <AnimatePresence initial={false}>
+                    {on && (
+                      <motion.div
+                        id={`practice-panel-${i}`}
+                        initial={reduce ? false : { height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={reduce ? undefined : { height: 0, opacity: 0 }}
+                        transition={{ duration: 0.45, ease: EASE }}
+                        className="overflow-hidden"
+                      >
+                        <div className="pb-8"><PracticeDetail index={i} /></div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.6fr_1fr]">
-        <Reveal className="lg:row-span-2">
-          <Tile tone="night" className="h-full">
-            <div className="grid h-full grid-cols-1 gap-8 p-7 md:p-9">
-              <div className="flex flex-col gap-4">
-                <span className="kicker text-brand-lt">{ai.kicker}</span>
-                <h3 className="font-display font-bold" style={{ fontSize: "clamp(1.6rem, 2.6vw, 2.1rem)", lineHeight: 1.15, letterSpacing: "-0.02em" }}>{ai.title}</h3>
-                <p className="text-white/85" style={{ lineHeight: 1.75 }}>{ai.body}</p>
-              </div>
-              <AssistantVisual className="w-full" />
-              {ai.points && <CheckList points={ai.points} light />}
-              <Button href="/services#ai-applications" variant="link-light">Explore AI applications</Button>
-            </div>
-          </Tile>
-        </Reveal>
-
-        {[
-          { item: it, href: "/services#it-solutions", tone: "white" as const, icon: "M4 6h16v5H4z M4 13h16v5H4z M7 8.5h.01 M7 15.5h.01" },
-          { item: staffing, href: "/services#staffing", tone: "lilac" as const, icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-4 4-6 8-6s8 2 8 6" },
-        ].map(({ item, href, tone, icon }, i) => (
-          <Reveal key={item.title} delay={0.08 + i * 0.08}>
-            <Tile tone={tone} className="h-full">
-              <div className="flex h-full flex-col gap-4 p-7">
-                <IconBox d={icon} />
-                <span className="kicker text-brand">{item.kicker}</span>
-                <h3 className="font-display text-2xl font-bold text-ink" style={{ letterSpacing: "-0.02em" }}>{item.title}</h3>
-                <p className="text-ink-soft" style={{ fontSize: "0.95rem", lineHeight: 1.75 }}>{item.body}</p>
-                <div className="mt-auto pt-3"><Button href={href} variant="link">Learn more</Button></div>
-              </div>
-            </Tile>
-          </Reveal>
-        ))}
-      </div>
-
-      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[1fr_2.1fr]">
-        <Reveal>
-          <Tile tone="brand" className="h-full">
-            <LMark className="-bottom-8 -right-6 h-40 w-40" color="rgba(255,255,255,0.10)" />
-            <div className="flex h-full flex-col gap-4 p-7 md:p-8">
-              <span className="kicker text-white/85">{c.engagement.eyebrow}</span>
-              <h3 className="font-display text-2xl font-bold">{c.engagement.title}</h3>
-              <p className="text-white/85" style={{ fontSize: "0.95rem", lineHeight: 1.75 }}>{c.engagement.body}</p>
-              <CheckList points={c.engagement.models} light />
-            </div>
-          </Tile>
-        </Reveal>
-        <Reveal delay={0.08}>
-          <Tile tone="white" className="h-full">
-            <div className="flex h-full flex-col gap-7 p-7 md:p-9">
-              <div className="flex flex-col gap-2">
-                <span className="kicker text-brand">{intel.eyebrow}</span>
-                <h3 className="font-display text-2xl font-bold text-ink md:text-[1.7rem]" style={{ letterSpacing: "-0.02em" }}>
-                  <Segments segments={intel.title} />
-                </h3>
-              </div>
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-                {intel.items.map((x) => (
-                  <div key={x.title} className="flex flex-col gap-1 rounded-xl bg-surface p-4">
-                    <span className="font-display font-bold text-ink">{x.title}</span>
-                    <span className="kicker !text-[0.6rem] text-brand">{x.kicker}</span>
-                    <span className="mt-1 text-ink-soft" style={{ fontSize: "0.84rem", lineHeight: 1.55 }}>{x.body}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </Tile>
-        </Reveal>
-      </div>
-    </Section>
-  );
-}
-
-// ─── Enterprise (dark band) and Talent ───────────────────────────────────────
-
-export function Enterprise() {
-  const c = home.enterprise;
-  return (
-    <Section id="enterprise" tone="night">
-      <div aria-hidden="true" className="absolute -left-40 top-0 h-[28rem] w-[28rem] rounded-full bg-brand opacity-30 blur-[120px]" />
-      <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-2">
-        <div className="flex flex-col gap-7">
-          <SectionHeading eyebrow={c.eyebrow} title={c.title} body={c.body} size="md" light />
-          <Reveal delay={0.1}><CheckList points={c.points} light /></Reveal>
-          <Reveal delay={0.15}><Button href="/services#it-solutions" variant="link-light">{c.cta}</Button></Reveal>
-        </div>
-        <Reveal delay={0.1}>
-          <ArchitectureVisual className="aspect-[56/26] w-full shadow-[0_30px_60px_rgba(0,0,0,0.4)]" />
-        </Reveal>
-      </div>
-    </Section>
-  );
-}
-
-export function Talent() {
-  const c = home.talent;
-  return (
-    <Section id="talent" tone="surface">
-      <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-2">
-        <Reveal className="order-2 lg:order-1">
-          <TeamVisual className="w-full shadow-[0_24px_60px_rgba(76,29,149,0.12)]" />
-        </Reveal>
-        <div className="order-1 flex flex-col gap-7 lg:order-2">
-          <SectionHeading eyebrow={c.eyebrow} title={c.title} body={c.body} />
-          <Reveal delay={0.1}><CheckList points={c.points} color="cyan" /></Reveal>
-          <Reveal delay={0.15}><Button href="/services#staffing" variant="link">{c.cta}</Button></Reveal>
+        <div className="relative hidden lg:block">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={active}
+              initial={reduce ? false : { opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduce ? undefined : { opacity: 0, y: -12 }}
+              transition={{ duration: 0.4, ease: EASE }}
+            >
+              <PracticeDetail index={active} />
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
     </Section>
   );
 }
 
-// ─── Proof and work ──────────────────────────────────────────────────────────
+// ─── Capabilities: six parts of the intelligence layer ───────────────────────
 
-export function Proof() {
-  const c = home.proof;
+// Cell widths on a four-column grid; six cells fill two rows exactly
+const capSpan = ["lg:col-span-2", "", "", "", "", "lg:col-span-2"];
+const capTone = [
+  "bg-night text-white border-night",
+  "bg-white border-line",
+  "bg-lilac border-[#CFCAE6]",
+  "bg-lilac border-[#CFCAE6]",
+  "bg-white border-line",
+  "bg-brand text-white border-brand",
+];
+
+export function Capabilities() {
+  const c = home.intelligence;
   return (
-    <Section id="proof" tone="white" tight>
-      <div className="grid grid-cols-1 items-end gap-10 lg:grid-cols-[0.8fr_2fr]">
-        <SectionHeading eyebrow={c.eyebrow} title={c.title} size="md" />
-        <StatsRow stats={c.stats} />
+    <Section id="capabilities" tone="surface">
+      <SectionHeading title={c.title} />
+      <div className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4">
+        {c.items.map((x, i) => {
+          const dark = i === 0 || i === 5;
+          return (
+            <Reveal key={x.title} delay={(i % 4) * 0.06} className={capSpan[i]}>
+              <div className={`flex h-full min-h-[220px] flex-col justify-between gap-10 border p-6 transition-transform duration-500 hover:-translate-y-1 md:p-7 ${capTone[i]}`}>
+                <span className={`kicker ${dark ? "text-white/85" : "text-brand"}`}>{x.kicker}</span>
+                <div className="flex flex-col gap-2">
+                  <h3 className="font-semibold" style={{ fontSize: dark ? "clamp(1.6rem, 2.6vw, 2.3rem)" : "1.4rem", lineHeight: 1.1, letterSpacing: "-0.02em" }}>{x.title}</h3>
+                  <p className={dark ? "text-white/85" : "text-ink-soft"} style={{ fontSize: "0.95rem", lineHeight: 1.6 }}>{x.body}</p>
+                </div>
+              </div>
+            </Reveal>
+          );
+        })}
       </div>
     </Section>
   );
 }
+
+// ─── Process: five steps that pass sideways as the page scrolls ──────────────
+
+function StepCard({ index, fill = false, wide = false }: { index: number; fill?: boolean; wide?: boolean }) {
+  const s = processSteps[index];
+  return (
+    <div className="group flex h-full flex-col overflow-hidden border border-ink/15 bg-white">
+      {/* The picture takes whatever height the text leaves, so the text can never spill out of the card */}
+      <div className={`relative overflow-hidden bg-night ${fill ? "min-h-0 flex-1" : wide ? "aspect-[3/2] sm:aspect-[3/1]" : "aspect-[3/2]"}`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`/process/step-${index + 1}.webp`}
+          alt=""
+          loading="lazy"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.06]"
+        />
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-night/80 via-night/10 to-night/45" />
+        <span className="absolute bottom-4 left-6 font-wide font-semibold text-white md:left-7" style={{ fontSize: "clamp(2rem, 3.4vw, 3.2rem)", lineHeight: 1 }}>
+          {String(index + 1).padStart(2, "0")}
+        </span>
+        <span className="kicker absolute right-6 top-5 text-white/85 md:right-7">Step {index + 1} of {processSteps.length}</span>
+      </div>
+      <div className={`flex shrink-0 flex-col gap-2 p-6 md:p-7 ${fill ? "min-h-[12.5rem]" : ""}`}>
+        <h3 className="font-semibold text-ink" style={{ fontSize: "1.45rem", lineHeight: 1.2, letterSpacing: "-0.02em" }}>{s.title}</h3>
+        <p className="text-ink-soft" style={{ fontSize: "0.95rem", lineHeight: 1.65 }}>{s.body}</p>
+      </div>
+    </div>
+  );
+}
+
+const processTitle = [{ text: "From problem " }, { text: "to production.", accent: true }];
+
+export function Process() {
+  const reduce = useReducedMotion();
+  const wrap = useRef<HTMLElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const [distance, setDistance] = useState(0);
+  const [wide, setWide] = useState(false);
+
+  // Horizontal travel = how far the row of cards overflows the viewport
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const measure = () => {
+      setWide(mq.matches && window.innerHeight >= 740);
+      if (track.current) setDistance(Math.max(0, track.current.scrollWidth - window.innerWidth));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (track.current) ro.observe(track.current);
+    mq.addEventListener("change", measure);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      mq.removeEventListener("change", measure);
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+
+  const { scrollYProgress } = useScroll({ target: wrap, offset: ["start start", "end end"] });
+  const x = useTransform(scrollYProgress, [0, 1], [0, -distance]);
+  const pan = wide && !reduce;
+
+  return (
+    <section
+      ref={wrap}
+      id="how-it-works"
+      className="relative scroll-mt-24 bg-canvas"
+      style={{ height: pan ? `calc(100svh + ${distance}px)` : undefined, "--outline-bg": "#F4F4F7" } as React.CSSProperties}
+    >
+      <div className={pan ? "sticky top-0 flex h-[100svh] flex-col justify-center gap-8 overflow-hidden pt-20" : "flex flex-col gap-10 py-24"}>
+        <div className="shell">
+          <SectionHeading title={processTitle} body={processIntro} />
+        </div>
+        {pan ? (
+          <motion.div ref={track} style={{ x }} className="flex w-max gap-4 pl-[max(clamp(20px,4.4vw,64px),calc((100vw-var(--shell-max))/2+clamp(20px,4.4vw,64px)))] pr-[clamp(20px,4.4vw,64px)]">
+            {processSteps.map((s, i) => (
+              <div key={s.title} className="h-[min(52svh,34rem)] min-h-[380px] w-[clamp(320px,30vw,35rem)] shrink-0">
+                <StepCard index={i} fill />
+              </div>
+            ))}
+          </motion.div>
+        ) : (
+          <div ref={track} className="shell grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {processSteps.map((s, i) => (
+              <Reveal key={s.title} delay={(i % 2) * 0.06} className={i === processSteps.length - 1 ? "sm:col-span-2" : ""}>
+                <StepCard index={i} wide={i === processSteps.length - 1} />
+              </Reveal>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+// ─── Work: products that are already live ────────────────────────────────────
 
 export function Ecosystem() {
   const c = home.ecosystem;
   return (
-    <Section id="ecosystem">
-      <div className="mb-12 flex flex-col justify-between gap-8 md:flex-row md:items-end">
-        <SectionHeading eyebrow={c.eyebrow} title={c.title} body={c.body} />
-        <Reveal><Button href="/work" variant="outline">{c.cta}</Button></Reveal>
+    <Section id="ecosystem" tone="canvas">
+      <SectionHeading title={c.title} body={c.body} />
+      <div className="mt-12 lg:mt-16">
+        <WorkGrid limit={4} cols={4} />
       </div>
-      <WorkGrid limit={4} cols={4} />
+      <Reveal className="mt-10"><Button href="/work" variant="outline">{c.cta}</Button></Reveal>
     </Section>
   );
 }

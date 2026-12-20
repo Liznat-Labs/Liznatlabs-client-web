@@ -29,7 +29,7 @@ export const organizationLd = {
     "Liznat Labs is a software company and technology startup in Bengaluru, India, building production AI applications, enterprise IT solutions and dedicated engineering teams, and the Zynk Works platform for small businesses.",
   foundingDate: "2026",
   founder: [
-    { "@type": "Person", name: "Faizan Khan", jobTitle: "Co-founder & CEO" },
+    { "@type": "Person", name: "Faizan Khan", jobTitle: "Founder & CEO" },
     { "@type": "Person", name: "Faraaz Khan A", jobTitle: "Co-founder & COO" },
   ],
   address: { "@type": "PostalAddress", addressLocality: "Bengaluru", addressRegion: "Karnataka", addressCountry: "IN" },

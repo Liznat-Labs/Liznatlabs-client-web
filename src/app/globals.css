@@ -3,13 +3,15 @@
 @tailwind utilities;
 
 :root {
-  --canvas: #ffffff;
+  --shell-max: 1360px;
+  --canvas: #f4f4f7;
+  --night: #07070b;
   --brand: #6d28d9;
   --brand-dk: #4c1d95;
-  --cyan: #0891b2;
-  --ink: #0a0a0a;
-  --ink-soft: #3f3f46;
-  --line: #d4d4dc;
+  --brand-lt: #a78bfa;
+  --ink: #0b0b10;
+  --ink-soft: #44444f;
+  --line: #d3d3dc;
   /* Legacy names used by the legal pages */
   --text: var(--ink);
   --muted: var(--ink-soft);
@@ -19,7 +21,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; color-scheme: light; overflow-x: clip; }
+html { scroll-behavior: smooth; color-scheme: light; overflow-x: clip; background: var(--night); }
 /* Lenis drives smooth scrolling; native smooth-scroll would fight it */
 html.lenis { scroll-behavior: auto; }
 
@@ -33,42 +35,55 @@ body {
   line-height: 1.6;
 }
 
-:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 6px; }
-::selection { background: rgba(109, 40, 217, 0.14); }
+:focus-visible { outline: 2px solid var(--brand-lt); outline-offset: 3px; border-radius: 2px; }
+::selection { background: rgba(109, 40, 217, 0.22); }
 
 @layer utilities {
-  .shell { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: clamp(20px, 5vw, 64px); }
+  .shell { width: 100%; max-width: var(--shell-max); margin-inline: auto; padding-inline: clamp(20px, 4.4vw, 64px); }
   .text-cream { color: var(--ink); }
   .text-muted { color: var(--ink-soft); }
   .text-accent { color: var(--brand); }
   .bg-accent { background-color: var(--brand); }
   .text-bg { color: #fff; }
-  /* Small uppercase label, in Liznat's mono */
+  /* Small uppercase label in mono */
   .kicker {
     font-family: var(--font-geist-mono), monospace;
-    font-weight: 600;
-    font-size: 0.68rem;
-    letter-spacing: 0.18em;
+    font-weight: 500;
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
   }
-  /* Liznat's signature purple → indigo → cyan gradient */
-  .legacy-gradient-text,
-  .gradient-text {
-    background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 40%, #0891b2 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+  /* Wide display face for the big statements */
+  .display {
+    font-family: var(--font-wide), var(--font-geist-sans), system-ui, sans-serif;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    line-height: 1.04;
   }
-  /* Section backgrounds: white, alternating with a barely-there cool grey */
-  .tint-lavender { background: #ffffff; }
-  .tint-sky { background: #ffffff; }
-  .tint-mint { background: #f8f8fb; }
-  .tint-periwinkle { background: #f8f8fb; }
+  /* The signature: second line of a statement drawn as an outline */
+  /* Stroke is painted first and the fill (the section's own background) covers its inner half,
+     which also hides the overlapping contours inside the variable font's glyphs. */
+  .outline-ink { color: var(--outline-bg, #f4f4f7); -webkit-text-stroke: 0.045em var(--ink); paint-order: stroke fill; }
+  .outline-light { color: var(--outline-bg, #07070b); -webkit-text-stroke: 0.045em rgba(255, 255, 255, 0.92); paint-order: stroke fill; }
+  /* Older accent class names now resolve to the single violet accent */
+  .legacy-gradient-text,
+  .gradient-text { color: var(--brand); }
+  .tint-lavender, .tint-sky { background: var(--canvas); }
+  .tint-mint, .tint-periwinkle { background: #eaeaef; }
   .grid-lines {
-    background-image: linear-gradient(rgba(109, 40, 217, 0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(109, 40, 217, 0.07) 1px, transparent 1px);
+    background-image: linear-gradient(rgba(11, 11, 16, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(11, 11, 16, 0.06) 1px, transparent 1px);
     background-size: 32px 32px;
   }
+  .grid-lines-dark {
+    background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
 }
+
+/* Large monitors: wider content, then slightly larger type, so the page does not sit small in the middle */
+@media (min-width: 1800px) { :root { --shell-max: 1520px; } }
+@media (min-width: 2200px) { :root { --shell-max: 1760px; } html { font-size: 112.5%; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

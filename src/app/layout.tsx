@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Unbounded } from "next/font/google";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { Nav } from "@/components/layout/Nav";
@@ -10,13 +10,12 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { SITE_URL, organizationLd, websiteLd } from "@/lib/seo";
 import "./globals.css";
 
-// Liznat Labs typography: Plus Jakarta Sans for headings, Geist for text, Geist Mono for labels
-const jakarta = Plus_Jakarta_Sans({
+// Liznat Labs typography: Unbounded for the big statements, Geist for text, Geist Mono for labels
+const wide = Unbounded({
   subsets: ["latin"],
-  variable: "--font-jakarta",
+  variable: "--font-wide",
   display: "swap",
-  weight: ["300", "400", "500", "600", "700", "800"],
-  style: ["normal", "italic"],
+  weight: ["400", "500", "600", "700"],
 });
 
 const title = "Liznat Labs — AI Development & IT Solutions in Bengaluru";
@@ -59,17 +58,17 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FFFFFF",
+  themeColor: "#07070B",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${GeistSans.variable} ${GeistMono.variable}`}>
+    <html lang="en" className={`${wide.variable} ${GeistSans.variable} ${GeistMono.variable}`}>
       <body className="bg-canvas text-ink antialiased">
         <JsonLd data={[organizationLd, websiteLd]} />
         <a
           href="#main"
-          className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-full bg-brand px-4 py-2 font-mono text-xs text-white transition-transform focus:translate-y-0"
+          className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-sm bg-brand px-4 py-2 font-mono text-xs text-white transition-transform focus:translate-y-0"
         >
           Skip to content
         </a>

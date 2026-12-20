@@ -32,19 +32,19 @@ export default function ContactPage() {
             <p className="max-w-md text-ink-soft" style={{ lineHeight: 1.8 }}>{c.body}</p>
             <dl className="flex flex-col gap-3 pt-2 text-sm">
               <div className="flex flex-wrap gap-2">
-                <dt className="kicker !text-[0.64rem] text-ink-soft">Email ·</dt>
+                <dt className="kicker !text-[0.68rem] text-ink-soft">Email ·</dt>
                 <dd><a href={`mailto:${brand.email}`} className="font-semibold text-brand hover:text-cyan-dk">{brand.email}</a></dd>
               </div>
               <div className="flex flex-wrap gap-2">
-                <dt className="kicker !text-[0.64rem] text-ink-soft">WhatsApp ·</dt>
+                <dt className="kicker !text-[0.68rem] text-ink-soft">WhatsApp ·</dt>
                 <dd><a href={brand.whatsapp} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand hover:text-cyan-dk">Message us</a></dd>
               </div>
               <div className="flex flex-wrap gap-2">
-                <dt className="kicker !text-[0.64rem] text-ink-soft">Office ·</dt>
+                <dt className="kicker !text-[0.68rem] text-ink-soft">Office ·</dt>
                 <dd className="text-ink-soft">{brand.location}</dd>
               </div>
             </dl>
-            <span className="kicker !text-[0.64rem] text-ink-soft">{brand.tagline}</span>
+            <span className="kicker !text-[0.68rem] text-ink-soft">{brand.tagline}</span>
           </Reveal>
           <Reveal delay={0.08}>
             <ContactForm />

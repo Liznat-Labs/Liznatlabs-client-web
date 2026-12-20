@@ -39,7 +39,7 @@ function NextDiscipline({ links }: { links: { label: string; href: string }[] })
   return (
     <Reveal className="mt-16">
       <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-brand-lt px-6 py-5 md:flex-row md:items-center md:justify-between">
-        <span className="kicker !text-[0.64rem] text-brand">Explore next discipline</span>
+        <span className="kicker !text-[0.68rem] text-brand">Explore next discipline</span>
         <div className="flex flex-wrap gap-6">
           {links.map((l) => (
             <a key={l.href} href={l.href} className="text-sm font-semibold text-brand hover:text-cyan-dk">
@@ -115,7 +115,7 @@ export default function ServicesPage() {
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <span className={`kicker ${altCard ? "text-cyan-dk" : "text-brand"}`}>{label}</span>
                           {tag && (
-                            <span className={`kicker rounded-full border px-3 py-1 !text-[0.6rem] ${altCard ? "border-cyan text-cyan-dk" : "border-brand-lt text-brand"}`}>
+                            <span className={`kicker border px-3 py-1 !text-[0.68rem] ${altCard ? "border-cyan text-cyan-dk" : "border-brand-lt text-brand"}`}>
                               {tag}
                             </span>
                           )}
@@ -133,7 +133,7 @@ export default function ServicesPage() {
               );
             })}
           </div>
-          <NextDiscipline links={[{ label: "02 — AI & IT Solutions", href: "#it-solutions" }, { label: "03 — IT Staffing", href: "#staffing" }]} />
+          <NextDiscipline links={[{ label: "02 / AI & IT Solutions", href: "#it-solutions" }, { label: "03 / IT Staffing", href: "#staffing" }]} />
         </div>
       </Section>
 
@@ -156,7 +156,7 @@ export default function ServicesPage() {
                     <span className="kicker text-brand">{g.group}</span>
                     <ul className="flex flex-wrap gap-2" role="list">
                       {g.items.map((t) => (
-                        <li key={t} className="rounded-full border border-brand-lt bg-white px-3 py-1.5 text-xs font-semibold text-ink-soft">{t}</li>
+                        <li key={t} className="border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink-soft">{t}</li>
                       ))}
                     </ul>
                   </div>
@@ -165,7 +165,7 @@ export default function ServicesPage() {
             ))}
           </div>
         </div>
-        <NextDiscipline links={[{ label: "01 — AI Applications", href: "#ai-applications" }, { label: "03 — IT Staffing", href: "#staffing" }]} />
+        <NextDiscipline links={[{ label: "01 / AI Applications", href: "#ai-applications" }, { label: "03 / IT Staffing", href: "#staffing" }]} />
       </Section>
 
       <Section id="staffing" tone="ice">
@@ -176,7 +176,7 @@ export default function ServicesPage() {
           <SectionHeading eyebrow={st.segmentsEyebrow} eyebrowVariant="plain" title={st.segmentsTitle} body={st.segmentsBody} size="md" className="mb-12" />
           <CardGrid items={st.segments} cols={4} tones={["white", "lilac", "mist", "white"]} />
         </div>
-        <NextDiscipline links={[{ label: "01 — AI Applications", href: "#ai-applications" }, { label: "02 — AI & IT Solutions", href: "#it-solutions" }]} />
+        <NextDiscipline links={[{ label: "01 / AI Applications", href: "#ai-applications" }, { label: "02 / AI & IT Solutions", href: "#it-solutions" }]} />
       </Section>
 
       <Section id="work">

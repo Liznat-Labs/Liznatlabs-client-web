@@ -21,10 +21,10 @@ export function AssistantVisual({ className = "" }: { className?: string }) {
           Which invoices from March are still unpaid?
         </div>
         <div className="flex max-w-[88%] gap-2.5">
-          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand to-cyan text-[0.55rem] font-bold text-white">AI</span>
+          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-[0.55rem] font-bold text-white">AI</span>
           <div className="flex flex-col gap-2 rounded-2xl rounded-tl-sm bg-lilac px-3.5 py-2.5 text-ink">
             <span>
-              3 invoices totalling <b>₹4,82,500</b> are unpaid. The oldest is 26 days overdue — I&apos;ve drafted reminders for all three.
+              3 invoices totalling <b>₹4,82,500</b> are unpaid. The oldest is 26 days overdue. I&apos;ve drafted reminders for all three.
             </span>
             <span className="flex flex-wrap gap-1.5">
               {["ledger.xlsx", "CRM · Accounts", "Policy p.4"].map((s) => (
@@ -47,7 +47,7 @@ export function ArchitectureVisual({ className = "" }: { className?: string }) {
   const box = (x: number, y: number, w: number, label: string, sub: string, accent = false) => (
     <g key={label}>
       <rect x={x} y={y} width={w} height="46" rx="9" fill={accent ? "#6D28D9" : "#FFFFFF"} stroke={accent ? "#6D28D9" : "#E4E4EA"} />
-      <text x={x + 12} y={y + 20} fontSize="11" fontWeight="700" fill={accent ? "#FFFFFF" : "#0A0A0A"} fontFamily="var(--font-jakarta), sans-serif">{label}</text>
+      <text x={x + 12} y={y + 20} fontSize="11" fontWeight="700" fill={accent ? "#FFFFFF" : "#0A0A0A"} fontFamily="var(--font-geist-sans), sans-serif">{label}</text>
       <text x={x + 12} y={y + 35} fontSize="8.5" fill={accent ? "#E9DDFF" : "#52525B"} fontFamily="var(--font-geist-mono), monospace">{sub}</text>
     </g>
   );
@@ -61,7 +61,7 @@ export function ArchitectureVisual({ className = "" }: { className?: string }) {
         {flows.map((d, i) => (
           <g key={d}>
             <path d={d} stroke="#C4B5FD" strokeWidth="1.5" fill="none" />
-            <path d={d} stroke={i % 2 ? "#0891B2" : "#6D28D9"} strokeWidth="2" fill="none" strokeDasharray="4 20" className="animate-flow" style={{ animationDelay: `${i * 0.15}s` }} />
+            <path d={d} stroke={"#6D28D9"} strokeWidth="2" fill="none" strokeDasharray="4 20" className="animate-flow" style={{ animationDelay: `${i * 0.15}s` }} />
           </g>
         ))}
         {box(10, 40, 100, "Web app", "next.js")}
@@ -73,9 +73,9 @@ export function ArchitectureVisual({ className = "" }: { className?: string }) {
         {box(470, 80, 80, "Postgres", "primary")}
         {box(330, 205, 110, "Monitoring", "logs · alerts")}
         <g>
-          <rect x="175" y="205" width="110" height="46" rx="9" fill="#E8F6FA" stroke="#CDEBF3" />
-          <text x="187" y="225" fontSize="11" fontWeight="700" fill="#0E7490" fontFamily="var(--font-jakarta), sans-serif">99.9% uptime</text>
-          <text x="187" y="240" fontSize="8.5" fill="#0E7490" fontFamily="var(--font-geist-mono), monospace">last 30 days</text>
+          <rect x="175" y="205" width="110" height="46" rx="9" fill="#ECEAF7" stroke="#CFCAE6" />
+          <text x="187" y="225" fontSize="11" fontWeight="700" fill="#4C1D95" fontFamily="var(--font-geist-sans), sans-serif">99.9% uptime</text>
+          <text x="187" y="240" fontSize="8.5" fill="#4C1D95" fontFamily="var(--font-geist-mono), monospace">last 30 days</text>
         </g>
       </svg>
     </div>
@@ -90,7 +90,7 @@ export function TeamVisual({ className = "" }: { className?: string }) {
   ];
   const colors = ["bg-brand", "bg-cyan", "bg-indigo", "bg-ink"];
   return (
-    <div aria-hidden="true" className={`relative flex flex-col gap-3 overflow-hidden rounded-xl border border-line bg-gradient-to-br from-lilac via-white to-ice p-5 ${className}`}>
+    <div aria-hidden="true" className={`relative flex flex-col gap-3 overflow-hidden rounded-xl border border-line bg-lilac p-5 ${className}`}>
       <div className="flex items-center justify-between">
         <span className="font-mono text-[0.62rem] uppercase tracking-[0.16em] text-ink-soft">Your engineering team</span>
         <span className="flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 font-mono text-[0.6rem] text-cyan-dk shadow-sm">

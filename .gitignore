@@ -36,3 +36,7 @@ tsconfig.tsbuildinfo
 
 # Deploy secrets
 .deploy.env
+
+# Blender renders before encoding
+tools/cinematic/render/
+*.blend1
